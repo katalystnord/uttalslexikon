@@ -3,10 +3,12 @@
 // word of the same spelling when the dot is written.
 // $hasdot: only when written with the dot. Written as espeak-ng did for
 // Dutch in 2026-11 (#2654): espeak looks a word up without its dot, so its own Swedish entries "kl." "nr." "dr."
-// never match. Tested 2026-12-03 at Piper's espeak (724808c). Not here, because espeak's code cannot match them yet:
-// t.ex. m.fl. (found, but the dot after is read "punkt"), bl.a. fr.o.m. (first part longer than a letter), m.m. o.s.v.
-// s.k. (last part a single letter: fails mid-sentence), S:t k:a (the colon splits the word); kap. sid. (kap and sid
-// are words too, and a full stop after them looks the same as the abbreviation's dot: "en röd kap." became kapitel).
+// never match. Tested 2026-12-03 at Piper's espeak (724808c).
+// The abbreviations of several parts at the end (t.ex. bl.a. m.m. ...) need espeak-ng PR 2731 to be found, which our
+// Piper build has (katalystnord/piper1-gpl branch katalyst). A stock Piper finds only some, and reads the dot after
+// them as "punkt" ("till exempel punkt", before "te punkt ex punkt"); o.s.v. at the end of a sentence comes out right.
+// Not here: S:t k:a (the colon splits the word); kap. sid. (kap and sid are words too, and a full stop after them looks
+// the same as the abbreviation's dot: "en röd kap." became kapitel).
 kl        kl'Okan        $hasdot
 nr        n'8mER
 dr        d'OktOR        $hasdot
@@ -18,3 +20,13 @@ jfr       j'EmfY:R
 tel       telef'o:n      $hasdot
 ev        EvEnty'Elt     $hasdot
 uppl      'Upl,A:ga      $hasdot
+// Several parts, as in espeak-ng PR 2731
+t.ex      t,IlEks'EmpEl  $hasdot
+m.fl      mEdfl'e:Ra     $hasdot
+m.m       mEdm'e:Ra      $hasdot
+bl.a      bland'anat     $hasdot
+o.s.v     Osx'o:v'i:daRE $hasdot
+s.k       so:k'alad      $hasdot
+fr.o.m    fR,o:nOkm'e:d  $hasdot
+t.o.m     t,IlOkm'e:d    $hasdot
+p.g.a     p,o:gR'UndA:v  $hasdot
