@@ -1,0 +1,20 @@
+// Swedish abbreviations, in espeak-ng's dictionary format, compiled into voice/espeak-ng-data/sv_dict after our
+// Braxen words (build-espeak-dict.sh): espeak tries the later entry first, so a $hasdot entry here wins over a Braxen
+// word of the same spelling when the dot is written.
+// $hasdot: only when written with the dot. Written as espeak-ng did for
+// Dutch in 2026-11 (#2654): espeak looks a word up without its dot, so its own Swedish entries "kl." "nr." "dr."
+// never match. Tested 2026-12-03 at Piper's espeak (724808c). Not here, because espeak's code cannot match them yet:
+// t.ex. m.fl. (found, but the dot after is read "punkt"), bl.a. fr.o.m. (first part longer than a letter), m.m. o.s.v.
+// s.k. (last part a single letter: fails mid-sentence), S:t k:a (the colon splits the word); kap. sid. (kap and sid
+// are words too, and a full stop after them looks the same as the abbreviation's dot: "en röd kap." became kapitel).
+kl        kl'Okan        $hasdot
+nr        n'8mER
+dr        d'OktOR        $hasdot
+ggr       g'ONER
+inkl      Inkly:s'i:vE   $hasdot
+exkl      Ekskly:s'i:vE  $hasdot
+resp      REspEkt'i:vE   $hasdot
+jfr       j'EmfY:R
+tel       telef'o:n      $hasdot
+ev        EvEnty'Elt     $hasdot
+uppl      'Upl,A:ga      $hasdot
