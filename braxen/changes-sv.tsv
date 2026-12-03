@@ -1,0 +1,13 @@
+# Our changes to Braxen 1.0, in Braxen's own notation and columns (word, transcription, word class, language).
+# braxen2ipa.py drops every Braxen row for a word listed here (any case) and uses these rows instead. Apache 2.0,
+# section 4(b): this file is the statement of what we changed. Each change with David's verdict:
+#   Jenny, Jennys: Braxen has an English row first ("Djenny") and a Swedish one with y; David 2026-12-03: Jenni, his
+#     version 4 of five (long n), written with two n because espeak's dictionary cannot store a long consonant inside
+#     a word; heard as jˈɛnnɪ the same day: "It sounds excellent."
+#   mätvärdet, mätvärdenas, mätvärdets: missing from Braxen; written like its mätvärde, mätvärden, mätvärdena, which
+#     David kept as Braxen has them (2026-12-03: "Braxens is ok, we can keep them as they are").
+Jenny	j 'e n . n i	PM NOM	swe
+Jennys	j 'e n . n i s	PM GEN	swe
+mätvärdet	m "ä: t - v ,ae: . rd ex t	NN NEU SIN DEF NOM	swe
+mätvärdenas	m "ä: t - v ,ae: . rd ex . n a s	NN NEU PLU DEF GEN	swe
+mätvärdets	m "ä: t - v ,ae: . rd ex t s	NN NEU SIN DEF GEN	swe

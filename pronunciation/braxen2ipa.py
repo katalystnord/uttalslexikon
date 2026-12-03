@@ -1,0 +1,120 @@
+"""Braxen (Swedish pronunciation lexicon) -> the IPA symbols the Swedish Piper voices learned from espeak "sv".
+
+  python3 -I pronunciation/braxen2ipa.py [BRAXEN_TSV[.xz]] [CHANGES_TSV] > lexicon-braxen-sv.tsv
+
+Defaults: braxen/braxen-sv.tsv.xz and braxen/changes-sv.tsv in this repo (our changes replace Braxen's rows for those
+words). Of several rows for one word the Swedish one (language column swe) is kept, else the first (2026-12-03: the
+first row of Jenny was English, "Djenny").
+
+Writes word<TAB>IPA lines, the format openai_tts_server.py's lexicon-sv.tsv and say-braxen.py read. Built
+2026-12-03 for David's question: can I hear Jenny with Braxen's pronunciations, at the epoch she is at now.
+
+Symbol choices come from comparing Braxen with Piper's own espeak output word by word (2026-12-03) and from the
+symbols that actually occur in Jenny's training sentences (2578 sentences phonemized with her voice): only those are
+used, because a symbol she never heard comes out wrong (e.g. æ, ʏ, z, w, θ never occur). So Braxen's open ä (ae)
+becomes ɛ, as espeak writes it. Stress marks go just before the vowel, as espeak puts them. Swedish word accent
+(Braxen ' vs ") is not in espeak's output, so both become ˈ; Braxen's secondary stress (,) becomes ˌ in compounds,
+which gives buss-last its second stress (see convert() for simple words). Words with a symbol not mapped here (loan sounds: th, dh,
+zh, w, French nasals, English diphthongs) are left out, so espeak handles them as before. Of several entries for
+one word the Swedish row is kept.
+"""
+import lzma
+import os
+import sys
+
+VOWELS = {
+    'a:': 'ɑː', 'a': 'a', 'aa:': 'ɑː',
+    'e:': 'eː', 'e': 'ɛ', 'eh': 'ɛ',
+    'ä:': 'ɛː', 'ä': 'ɛ', 'ae:': 'ɛː', 'ae': 'ɛ',
+    'ex': 'ə',
+    'i:': 'iː', 'i': 'ɪ', 'ih': 'ɪ',
+    'o:': 'oː', 'o': 'ɔ', 'oh': 'ɔ',
+    'u:': 'uː', 'u': 'ʊ',
+    'uu:': 'ʉː', 'uu': 'ɵ', 'uuh': 'ɵ',
+    'y:': 'yː', 'y': 'y',
+    'ö:': 'øː', 'ö': 'œ', 'oe:': 'œː', 'oe': 'œ',
+    'au': 'aʉ', 'eu': 'ɛʉ', 'ai': 'aj', 'ei': 'ɛj', 'oi': 'ɔj', 'ou': 'ɔʊ',
+    'uw:': 'uː', 'uw': 'ʊ',
+}
+CONSONANTS = {
+    'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'k', 'g': 'ɡ', 'f': 'f', 'v': 'v', 's': 's', 'h': 'h',
+    'm': 'm', 'n': 'n', 'ng': 'ŋ', 'l': 'l', 'r': 'r', 'j': 'j',
+    'rs': 'ʂ', 'rt': 'ʈ', 'rd': 'ɖ', 'rn': 'ɳ', 'rl': 'ɭ',
+    'x': 'ɧ', 'c': 'ɕ', 'tc': 'tɕ', 'dj': 'dj', 'z': 's',
+}
+STRESS = {"'": 'ˈ', '"': 'ˈ', ',': 'ˌ'}
+SKIP = {'.', '-', '|'}
+# Braxen gives each word as said on its own, so small words carry a stress; in running speech they have none, and
+# with ˈ Jenny stresses every och, på and jag (heard as choppy in the 2026-12-03 test). These lose their stress
+# marks; Braxen's spoken forms stay (och as å, jag as ja, med as me).
+UNSTRESSED = set('''och att i på av för till från med om vid en ett den det de dem som jag du han hon vi ni man
+mig dig sig oss er hans hennes deras min din sin mitt ditt sitt mina dina sina är var har hade kan ska skall vill
+blir blev inte så men eller när där då än hos mot'''.split())
+
+
+def convert(trans):
+    # Braxen writes accent 2 as " plus , on a later syllable (skata: s k "a: . t ,a). In a simple word that , is the
+    # tone, not a stress, and as espeak's ˌ it would stress the ending (skatˌa); only after a compound boundary (-)
+    # is it a real second stress (busslast: b "uu s - l ,a s t -> bˈɵslˌast). So , counts only after a -.
+    out, compound = [], False
+    for tok in trans.split():
+        if tok == '-':
+            compound = True
+        if tok in SKIP:
+            continue
+        if tok == '~':
+            out.append(' ')
+            continue
+        mark = ''
+        if tok[0] in STRESS:
+            mark, tok = STRESS[tok[0]], tok[1:]
+            if mark == 'ˌ' and not compound:
+                mark = ''
+        if tok in VOWELS:
+            out.append(mark + VOWELS[tok])
+        elif tok in CONSONANTS and not mark:
+            out.append(CONSONANTS[tok])
+        else:
+            return None
+    return ''.join(out)
+
+
+def rows(path):
+    opener = lzma.open if path.endswith('.xz') else open
+    with opener(path, 'rt', encoding='utf-8') as f:
+        for line in f:
+            if line.strip() and not line.startswith('#'):
+                cols = line.rstrip('\n').split('\t')
+                if len(cols) >= 2:
+                    yield cols
+
+
+def main():
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, 'braxen', 'braxen-sv.tsv.xz')
+    changes = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, 'braxen', 'changes-sv.tsv')
+    ours = list(rows(changes))
+    replaced = {c[0].lower() for c in ours}
+    best = {}   # word -> its row: the first Swedish row, else the first row
+    for cols in [c for c in rows(path) if c[0].lower() not in replaced] + ours:
+        w = cols[0]
+        swe = len(cols) > 3 and cols[3] == 'swe'
+        if w not in best or (swe and best[w][1] is False):
+            best[w] = (cols, swe)
+    kept, skipped = 0, 0
+    print('# Braxen 1.0 (Apache 2.0, Språkbanken Tal and MTM; keep its NOTICE) with our changes (braxen/changes-sv.tsv),'
+          ' converted by braxen2ipa.py')
+    for w, (cols, _) in best.items():
+        ipa = convert(cols[1])
+        if ipa and w.lower() in UNSTRESSED:
+            ipa = ipa.replace('ˈ', '').replace('ˌ', '')
+        if ipa is None or ' ' in w:
+            skipped += 1
+            continue
+        print(f'{w}\t{ipa}')
+        kept += 1
+    print(f'{kept} words converted, {skipped} left to espeak, {len(ours)} rows ours', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    main()
