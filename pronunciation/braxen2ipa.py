@@ -80,6 +80,11 @@ def convert(trans):
     return ''.join(out)
 
 
+# Word classes (SUC tags, Braxen's third column) by how common they are in running text: function words first.
+POS_RANK = {t: 0 for t in ('KN', 'SN', 'PP', 'PN', 'PS', 'HA', 'HP', 'HS', 'HD', 'DT', 'IE', 'AB', 'IN')}
+POS_RANK.update({'VB': 1, 'JJ': 2, 'PC': 2, 'RG': 2, 'RO': 2, 'NN': 3, 'PM': 4})
+
+
 def rows(path):
     opener = lzma.open if path.endswith('.xz') else open
     with opener(path, 'rt', encoding='utf-8') as f:
@@ -100,16 +105,26 @@ def main():
     base = [c for c in rows(path) if c[0].lower() not in replaced] + ours
     known = {c[0].lower() for c in base}
     added = [c for c in rows(nst) if c[0].lower() not in known] if os.path.exists(nst) else []
-    best = {}   # word -> its row: the first Swedish row, else the first row
-    for cols in base + added:
+    # One row per spelling, lower-cased as espeak looks words up. Of several: the lower-case spelling before a name
+    # (hans before Hans), a Swedish row, the word class most common in running text (men the conjunction before men
+    # the noun), then the first. Until 2026-12-03 the first row per exact spelling won and braxen2espeak kept the
+    # first per lower-cased spelling, so Jenny said hans as the name and men with the long e of the noun; found when
+    # Petra's own recordings were compared with both label sets (her hans and men are short).
+    best = {}
+    for order, cols in enumerate(base + added):
         w = cols[0]
-        swe = len(cols) > 3 and cols[3] == 'swe'
-        if w not in best or (swe and best[w][1] is False):
-            best[w] = (cols, swe)
+        key = w.lower()
+        tag = cols[2].split()[0] if len(cols) > 2 and cols[2].split() else ''
+        # rows with a sound Jenny never heard rank last, so a usable row of the same spelling wins
+        rank = (convert(cols[1]) is None, w != key, not (len(cols) > 3 and cols[3] == 'swe'), POS_RANK.get(tag, 5),
+                order)
+        if key not in best or rank < best[key][1]:
+            best[key] = (cols, rank)
     kept, skipped = 0, 0
     print('# Braxen 1.0 (Apache 2.0, Språkbanken Tal and MTM; keep its NOTICE) with our changes (braxen/changes-sv.tsv)'
           ' and the words of the NST lexicon (CC0) Braxen lacks (braxen/nst-sv.tsv.xz), converted by braxen2ipa.py')
-    for w, (cols, _) in best.items():
+    for _, (cols, _) in best.items():
+        w = cols[0]
         ipa = convert(cols[1])
         if ipa and w.lower() in UNSTRESSED:
             ipa = ipa.replace('ˈ', '').replace('ˌ', '')
