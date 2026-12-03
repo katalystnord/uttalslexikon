@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build voice/espeak-ng-data/sv_dict: espeak-ng's Swedish dictionary with our abbreviations (abbreviations-sv.list), number words (numbers-sv.list)
-# and our Braxen version compiled in, for a standard Piper (see install.sh). Uses espeak-ng at exactly the commit Piper bundles (piper1-gpl CMakeLists.txt,
+# and our Braxen version (with the NST words Braxen lacks, braxen/nst-sv.tsv.xz) compiled in, for a standard Piper (see install.sh). Uses espeak-ng at exactly the commit Piper bundles (piper1-gpl CMakeLists.txt,
 # GIT_TAG 724808c), so the file matches Piper's format: built without our words, it is byte-identical to Piper's own
 # sv_dict (checked 2026-12-03). The espeak-ng build happens in a temporary folder that is removed afterwards.
 #   pronunciation/build-espeak-dict.sh

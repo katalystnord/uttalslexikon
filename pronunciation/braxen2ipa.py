@@ -1,9 +1,10 @@
 """Braxen (Swedish pronunciation lexicon) -> the IPA symbols the Swedish Piper voices learned from espeak "sv".
 
-  python3 -I pronunciation/braxen2ipa.py [BRAXEN_TSV[.xz]] [CHANGES_TSV] > lexicon-braxen-sv.tsv
+  python3 -I pronunciation/braxen2ipa.py [BRAXEN_TSV[.xz]] [CHANGES_TSV] [NST_TSV[.xz]] > lexicon-braxen-sv.tsv
 
-Defaults: braxen/braxen-sv.tsv.xz and braxen/changes-sv.tsv in this repo (our changes replace Braxen's rows for those
-words). Of several rows for one word the Swedish one (language column swe) is kept, else the first (2026-12-03: the
+Defaults: braxen/braxen-sv.tsv.xz, braxen/changes-sv.tsv and braxen/nst-sv.tsv.xz in this repo (our changes replace
+Braxen's rows for those words; the NST rows, made by nst2braxen.py, add only words neither of the other two has:
+David 2026-12-03, after listening, "deploy the combined nst and braxen list now"). Of several rows for one word the Swedish one (language column swe) is kept, else the first (2026-12-03: the
 first row of Jenny was English, "Djenny").
 
 Writes word<TAB>IPA lines, the format openai_tts_server.py's lexicon-sv.tsv and say-braxen.py read. Built
@@ -93,17 +94,21 @@ def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, 'braxen', 'braxen-sv.tsv.xz')
     changes = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, 'braxen', 'changes-sv.tsv')
+    nst = sys.argv[3] if len(sys.argv) > 3 else os.path.join(here, 'braxen', 'nst-sv.tsv.xz')
     ours = list(rows(changes))
     replaced = {c[0].lower() for c in ours}
+    base = [c for c in rows(path) if c[0].lower() not in replaced] + ours
+    known = {c[0].lower() for c in base}
+    added = [c for c in rows(nst) if c[0].lower() not in known] if os.path.exists(nst) else []
     best = {}   # word -> its row: the first Swedish row, else the first row
-    for cols in [c for c in rows(path) if c[0].lower() not in replaced] + ours:
+    for cols in base + added:
         w = cols[0]
         swe = len(cols) > 3 and cols[3] == 'swe'
         if w not in best or (swe and best[w][1] is False):
             best[w] = (cols, swe)
     kept, skipped = 0, 0
-    print('# Braxen 1.0 (Apache 2.0, Språkbanken Tal and MTM; keep its NOTICE) with our changes (braxen/changes-sv.tsv),'
-          ' converted by braxen2ipa.py')
+    print('# Braxen 1.0 (Apache 2.0, Språkbanken Tal and MTM; keep its NOTICE) with our changes (braxen/changes-sv.tsv)'
+          ' and the words of the NST lexicon (CC0) Braxen lacks (braxen/nst-sv.tsv.xz), converted by braxen2ipa.py')
     for w, (cols, _) in best.items():
         ipa = convert(cols[1])
         if ipa and w.lower() in UNSTRESSED:
@@ -113,7 +118,8 @@ def main():
             continue
         print(f'{w}\t{ipa}')
         kept += 1
-    print(f'{kept} words converted, {skipped} left to espeak, {len(ours)} rows ours', file=sys.stderr)
+    print(f'{kept} words converted, {skipped} left to espeak, {len(ours)} rows ours, {len(added)} rows from NST',
+          file=sys.stderr)
 
 
 if __name__ == '__main__':
