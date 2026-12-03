@@ -1,0 +1,5 @@
+// Swedish number words, in espeak-ng's dictionary format, compiled into voice/espeak-ng-data/sv_dict after our Braxen
+// words and abbreviations (build-espeak-dict.sh); the later entry wins over espeak's own.
+// _dpt is the word for the decimal comma: espeak's sv_list says punkt, so "3,5" was "tre punkt fem". Offered to
+// espeak-ng 2026-12-03 (not yet sent); drop this line once Piper's espeak has it.
+_dpt      k'Oma
