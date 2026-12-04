@@ -3,3 +3,22 @@
 // _dpt is the word for the decimal comma: espeak's sv_list says punkt, so "3,5" was "tre punkt fem". Offered to
 // espeak-ng 2026-12-03 (not yet sent); drop this line once Piper's espeak has it.
 _dpt      k'Oma
+// Ordinals: espeak's sv_list has (1 : a) to (12 : e) only, so "14:e" was "fjärde" (last digit) and "20:e" "tjugo e"
+// (found 2026-12-04 in a news article). Units after a ten (24:e) already work through the entries for 1 to 9.
+(13 : e)   tR'EtOndE-
+(14 : e)   fj'u:t.OndE-
+(15 : e)   f'EmtOndE-
+(16 : e)   s'EkstOndE-
+(17 : e)   sx'8tOndE-
+(18 : e)   'A:t.OndE-
+(19 : e)   n'ItOndE-
+(20 : e)   S;'u-gOndE-
+(30 : e)   tR'EtIOndE-
+(40 : e)   f'Wt.IOndE-
+(50 : e)   f'EmtIOndE-
+(60 : e)   s'EkstIOndE-
+(70 : e)   sx'8tIOndE-
+(80 : e)   'OtIOndE-
+(90 : e)   n'ItIOndE-
+(100 : e)  h'8ndRadE-
+(1000 : e) t'u-sEndE-
