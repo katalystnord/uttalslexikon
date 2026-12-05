@@ -128,6 +128,12 @@ def main():
         ipa = convert(cols[1])
         if ipa and w.lower() in UNSTRESSED:
             ipa = ipa.replace('ˈ', '').replace('ˌ', '')
+        # Short a + j (kaj, kajen, majs, fajt, majonnäs) is rare in Petra's book (11 times in all her labels), so Jenny
+        # never learned it and said "kad-jen". Written a + ɪ + j, a glide she knows, it sounds right: David picked it
+        # by ear 2026-12-05 out of four spellings, then in sentences with aj before a vowel, at a word's end and before
+        # consonants. A fix for this voice's training data, not a claim about Swedish: not for espeak upstream.
+        if ipa:
+            ipa = ipa.replace('aj', 'aɪj')
         if ipa is None or ' ' in w:
             skipped += 1
             continue
