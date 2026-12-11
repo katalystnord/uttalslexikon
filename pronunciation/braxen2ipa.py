@@ -12,8 +12,10 @@ Writes word<TAB>IPA lines, the format openai_tts_server.py's lexicon-sv.tsv and 
 
 Symbol choices come from comparing Braxen with Piper's own espeak output word by word (2026-12-03) and from the
 symbols that actually occur in Jenny's training sentences (2578 sentences phonemized with her voice): only those are
-used, because a symbol she never heard comes out wrong (e.g. æ, ʏ, z, w, θ never occur). So Braxen's open ä (ae)
-becomes ɛ, as espeak writes it. Stress marks go just before the vowel, as espeak puts them. Swedish word accent
+used, because a symbol she never heard may come out wrong (ʏ, z, w, θ never occur). The exception is the open ä
+(Braxen ae, æ), the ä before r: until 2026-12-11 it became ɛ, as espeak writes it, but David heard stjärnorna with
+æ and chose it (Jenny says it well, likely from Tove, whose Norwegian has æ). Braxen writes it in 99.4 % of ä before
+r, NST in all; from Jenny's denoise fine-tune on, her training labels carry it too. Stress marks go just before the vowel, as espeak puts them. Swedish word accent
 (Braxen ' vs ") is not in espeak's output, so both become ˈ; Braxen's secondary stress (,) becomes ˌ in compounds,
 which gives buss-last its second stress (see convert() for simple words). Words with a symbol not mapped here (loan sounds: th, dh,
 zh, w, French nasals, English diphthongs) are left out, so espeak handles them as before. Of several entries for
@@ -26,7 +28,7 @@ import sys
 VOWELS = {
     'a:': 'ɑː', 'a': 'a', 'aa:': 'ɑː',
     'e:': 'eː', 'e': 'ɛ', 'eh': 'ɛ',
-    'ä:': 'ɛː', 'ä': 'ɛ', 'ae:': 'ɛː', 'ae': 'ɛ',
+    'ä:': 'ɛː', 'ä': 'ɛ', 'ae:': 'æː', 'ae': 'æ',
     'ex': 'ə',
     'i:': 'iː', 'i': 'ɪ', 'ih': 'ɪ',
     'o:': 'oː', 'o': 'ɔ', 'oh': 'ɔ',

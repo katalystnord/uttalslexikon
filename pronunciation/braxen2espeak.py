@@ -6,7 +6,7 @@ Why: standard Piper has no slot for a pronunciation list; it asks espeak-ng. Com
 (build-espeak-dict.sh), our Braxen reaches any standard Piper with one replaced file, no code (tested 2026-12-03).
 
 The IPA symbols map to espeak's own Swedish phoneme names; the table was read off espeak itself (each name spoken
-with --ipa) at the version Piper bundles. Swedish uses R for r. Unstressed vowels get % so espeak adds no stress of its
+with --ipa) at the version Piper bundles; æ is espeak's & (2026-12-11), long æː is &:. Swedish uses R for r. Unstressed vowels get % so espeak adds no stress of its
 own (it otherwise stresses final syllables), and a word with no stress at all gets $u. A long consonant (nː) cannot
 be stored inside a word: espeak writes it as two (nn). Spellings are lower-cased; the first entry per spelling wins.
 """
@@ -16,10 +16,10 @@ M = {'ɑː': 'A:', 'eː': 'e:', 'ɛː': 'E:', 'iː': 'i:', 'oː': 'o:', 'uː': '
      'œː': 'W:', 'a': 'a', 'n': 'n', 't': 't', 'r': 'R', 's': 's', 'ə': '@', 'ɛ': 'E', 'd': 'd', 'l': 'l', 'k': 'k',
      'm': 'm', 'ɔ': 'O', 'ɪ': 'I', 'v': 'v', 'h': 'h', 'ɡ': 'g', 'e': 'e', 'j': 'j', 'o': 'o', 'i': 'i', 'f': 'f',
      'u': 'u', 'p': 'p', 'b': 'b', 'ɵ': '8', 'ŋ': 'N', 'œ': 'W', 'y': 'y', 'ɳ': 'n.', 'ɧ': 'sx', 'ʈ': 't.', 'ʂ': 's.',
-     'ɖ': 'd.', 'ʊ': 'U', 'ɕ': 'S;', 'ɭ': 'l.', 'ʃ': 'S', 'ʉ': '8', 'ˈ': "'", 'ˌ': ',', 'ː': ':'}
+     'ɖ': 'd.', 'ʊ': 'U', 'ɕ': 'S;', 'ɭ': 'l.', 'ʃ': 'S', 'ʉ': '8', 'æ': '&', 'ˈ': "'", 'ˌ': ',', 'ː': ':'}
 KEYS = sorted(M, key=len, reverse=True)
 VOWELS = sorted(('A:', 'e:', 'E:', 'i:', 'o:', 'u:', 'u-', 'y:', 'Y:', 'W:', 'a', '@', 'E', 'O', 'I', 'e', 'o', 'i',
-                 'u', '8', 'W', 'y', 'U'), key=len, reverse=True)
+                 'u', '8', 'W', 'y', 'U', '&'), key=len, reverse=True)
 MULTI = VOWELS + ["'", ',', 'sx', 'n.', 't.', 's.', 'd.', 'l.', 'S;']
 
 
