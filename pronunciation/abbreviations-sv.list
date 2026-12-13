@@ -1,4 +1,4 @@
-// Swedish abbreviations, in espeak-ng's dictionary format, compiled into voice/espeak-ng-data/sv_dict after our
+// Swedish abbreviations, in espeak-ng's dictionary format, compiled into dist/sv_dict after our
 // Braxen words (build-espeak-dict.sh): espeak tries the later entry first, so a $hasdot entry here wins over a Braxen
 // word of the same spelling when the dot is written.
 // $hasdot: only when written with the dot. Written as espeak-ng did for

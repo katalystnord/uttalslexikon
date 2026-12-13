@@ -1,0 +1,22 @@
+Katalyst Nord Uttalslexikon
+Copyright 2026 Katalyst Nord AB
+
+Licensed under the Apache License, Version 2.0 (LICENSE). If you use or redistribute it, keep this NOTICE and credit
+"Katalyst Nord Uttalslexikon, Katalyst Nord AB".
+
+This product includes Braxen 1.0 (braxen/braxen-sv.tsv.xz, https://github.com/sprakbankental/braxen),
+  Copyright 2025 Swedish Agency for Accessible Media
+  Copyright 2025 Språkbanken Tal
+  licensed under the Apache License, Version 2.0 (braxen/LICENSE, braxen/NOTICE),
+with changes by Katalyst Nord AB: braxen/changes-sv.tsv (the words we changed or added, each with the reason) and the
+conversion conventions in pronunciation/braxen2ipa.py (for example the open ä before r kept as æ).
+
+This product includes words from the NST Swedish pronunciation lexicon (Nordisk Språkteknologi, 2003), released under
+CC0 1.0 (Creative Commons Zero), from the copy in stts-se/wikispeech-lexdata (sv-se/nst/swe030224NST.pron-ws.utf8.gz),
+converted to Braxen's notation and conventions by Katalyst Nord AB (braxen/nst-sv.tsv.xz, pronunciation/nst2braxen.py).
+
+Not under Apache 2.0: the compiled espeak-ng dictionary sv_dict (built by pronunciation/build-espeak-dict.sh and
+published as a release file) is compiled from espeak-ng's Swedish dictionary sources (https://github.com/espeak-ng/espeak-ng,
+commit 724808c5a83f9ef95fdd0db886ba7ba537ff224a) together with dist/uttalslexikon-sv.espeak, and is distributed under the
+GNU General Public License, version 3 (COPYING-GPL-3.0). Its complete source is that espeak-ng commit plus this
+repository.
